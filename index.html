@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trivia Física 2° Medio | Estudio Interactivo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #2b1b54, #1a3b5c);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .container {
+      width: 100%;
+      max-width: 850px;
+      background: rgba(30, 20, 60, 0.7);
+      border-radius: 30px;
+      padding: 30px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    h1, h2, h3 { text-align: center; margin-bottom: 15px; }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #ffe259, #ffa751);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 5px;
+    }
+    .subtitle { text-align: center; color: #ccc; margin-bottom: 25px; }
+    button {
+      font-family: inherit;
+      background: rgba(60, 50, 100, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 14px 28px;
+      margin: 8px;
+      border-radius: 40px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #fff;
+      white-space: normal;
+      word-break: break-word;
+    }
+    button:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.6);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    .menu-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 20px; }
+    .quiz-layout { display: flex; gap: 25px; align-items: flex-start; margin: 20px 0; }
+    .question-area { flex: 1; }
+    .progress-bar-container {
+      width: 100%; height: 8px; background: rgba(255,255,255,0.2); border-radius: 10px; margin: 15px 0; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; background: linear-gradient(90deg, #ffcc00, #ff9d00); border-radius: 10px; transition: width 0.4s ease;
+    }
+    .question-box {
+      background: rgba(0, 0, 0, 0.25); border-radius: 20px; padding: 25px; font-size: 1.2rem; font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1);
+    }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+    .option-btn {
+      background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25);
+      text-align: left; padding: 16px 20px; border-radius: 16px; font-size: 1rem; cursor: pointer;
+      transition: all 0.3s ease; display: flex; align-items: center; gap: 12px; font-weight: 500;
+      white-space: normal; word-break: break-word; background: rgba(60, 50, 100, 0.4);
+    }
+    .option-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2); border-color: #ffcc00; transform: scale(1.02);
+    }
+    .option-btn .option-letter {
+      background: rgba(255,255,255,0.2); border-radius: 50%; width: 30px; height: 30px;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;
+    }
+    .option-btn.correct { background: #2e7d32; border-color: #4caf50; color: white; }
+    .option-btn.incorrect { background: #b71c1c; border-color: #e53935; color: white; }
+    .option-btn:disabled { cursor: default; opacity: 0.8; }
+    .progress {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-weight: 600; flex-wrap: wrap; gap: 10px;
+    }
+    .timer { background: rgba(0,0,0,0.4); padding: 8px 18px; border-radius: 30px; font-size: 1rem; display: flex; align-items: center; gap: 5px; }
+    .explanation {
+      background: rgba(255, 255, 255, 0.08); padding: 18px; border-radius: 16px; margin-top: 18px;
+      line-height: 1.6; font-size: 0.95rem; border-left: 5px solid #ffcc00; animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .score-final { font-size: 3rem; text-align: center; margin: 20px 0; font-weight: 700; }
+    .hidden { display: none; }
+    .review-list { max-height: 300px; overflow-y: auto; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; text-align: left; margin-top: 15px; }
+    .review-item { margin-bottom: 10px; font-size: 0.9rem; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .snoopy-container { width: 130px; text-align: center; flex-shrink: 0; }
+    .snoopy-avatar { font-size: 4.5rem; line-height: 1; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.4)); animation: float 3s ease-in-out infinite; transition: transform 0.3s; }
+    .snoopy-avatar.happy { animation: bounce 0.5s ease; }
+    @keyframes float { 0% { transform: translateY(0); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0); } }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+    .speech-bubble {
+      position: relative; background: white; color: #1e3c72; border-radius: 20px; padding: 10px 14px;
+      margin-top: 10px; font-size: 0.85rem; font-weight: 600; box-shadow: 0 4px 15px rgba(0,0,0,0.3); word-break: break-word;
+    }
+    .speech-bubble::after {
+      content: ''; position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      border: 12px solid transparent; border-bottom-color: white;
+    }
+    #next-btn {
+      background: linear-gradient(135deg, #ffcc00, #ff9d00); color: #1a1a2e; border: none;
+      font-weight: 700; margin-top: 18px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    #next-btn:hover { background: linear-gradient(135deg, #ffd633, #ffb347); }
+    .medal { font-size: 4rem; animation: float 2s ease-in-out infinite; }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      .container { padding: 20px 15px; border-radius: 20px; }
+      h1 { font-size: 1.8rem; }
+      .quiz-layout { flex-direction: column; gap: 15px; }
+      .snoopy-container { width: 100%; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; }
+      .snoopy-avatar { font-size: 2.5rem; }
+      .speech-bubble { font-size: 0.8rem; padding: 6px 10px; }
+      .options { grid-template-columns: 1fr; gap: 8px; }
+      .option-btn { padding: 12px 15px; font-size: 0.9rem; }
+      .option-btn .option-letter { width: 25px; height: 25px; font-size: 0.85rem; }
+      .question-box { padding: 15px; font-size: 1rem; }
+      .progress { font-size: 0.9rem; }
+      .timer { padding: 5px 12px; font-size: 0.9rem; }
+      button { padding: 12px 20px; font-size: 0.9rem; }
+      .menu-buttons { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container" id="app">
+  <div id="subject-screen">
+    <h1>⚛️ Física</h1>
+    <p class="subtitle">2° Medio · Chile</p>
+    <p style="text-align:center; margin-bottom:10px;">Elige un tema (20 preguntas aleatorias):</p>
+    <div class="menu-buttons" id="topic-buttons"></div>
+  </div>
+
+  <div id="quiz-screen" class="hidden">
+    <div class="progress">
+      <span id="question-counter">Pregunta 1/20</span>
+      <span class="timer">⏳ <span id="timer-display">20s</span></span>
+      <span id="score-display">⭐ 0</span>
+    </div>
+    <div class="progress-bar-container"><div class="progress-bar-fill" id="progress-bar" style="width: 0%;"></div></div>
+    <div class="quiz-layout">
+      <div class="question-area">
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        <div id="feedback" class="hidden explanation"></div>
+        <button id="next-btn" class="hidden" onclick="nextQuestion()">Siguiente →</button>
+      </div>
+      <div class="snoopy-container">
+        <div class="snoopy-avatar" id="snoopy-emoji">🐶</div>
+        <div class="speech-bubble" id="snoopy-message">¡Tú puedes!</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="result-screen" class="hidden">
+    <div class="medal" id="medal-emoji">🏅</div>
+    <h2>¡Prueba terminada!</h2>
+    <div class="score-final" id="final-score">0/20</div>
+    <p style="text-align:center" id="result-message"></p>
+    <button onclick="showReview()">📋 Revisar respuestas</button>
+    <div id="review-container" class="review-list hidden"></div>
+    <button onclick="restartGame()">🔄 Volver al inicio</button>
+  </div>
+</div>
+
+<script>
+  var topics = [
+    {
+      name: "Cinemática",
+      questions: [
+        { question: "¿Cómo se define la velocidad?", options: ["Distancia recorrida / tiempo", "Masa × aceleración", "Fuerza × distancia", "Trabajo / tiempo"], correct: 0, explanation: "La velocidad es una magnitud vectorial que indica la rapidez con que cambia la posición de un cuerpo. Se calcula como desplazamiento sobre tiempo." },
+        { question: "Un auto viaja 120 km en 2 horas. Su rapidez media es:", options: ["60 km/h", "120 km/h", "240 km/h", "30 km/h"], correct: 0, explanation: "Rapidez media = distancia total / tiempo total = 120 km / 2 h = 60 km/h." },
+        { question: "La aceleración se define como el cambio de:", options: ["Velocidad en el tiempo", "Posición", "Masa", "Fuerza"], correct: 0, explanation: "a = Δv/Δt. Mide qué tan rápido cambia la velocidad de un objeto." },
+        { question: "En caída libre, la aceleración de gravedad (g) en la Tierra es aproximadamente:", options: ["9.8 m/s²", "1 m/s²", "5 m/s²", "0 m/s²"], correct: 0, explanation: "Es el valor estándar de la aceleración con que caen los objetos cerca de la superficie terrestre, despreciando el roce del aire." },
+        { question: "Un objeto lanzado verticalmente hacia arriba, en el punto más alto tiene velocidad:", options: ["0 m/s", "9.8 m/s", "Depende de la masa", "No se puede saber"], correct: 0, explanation: "Instantáneamente se detiene antes de comenzar a bajar. La velocidad en ese instante es cero." },
+        { question: "¿Qué indica un gráfico posición vs tiempo con línea recta horizontal?", options: ["Reposo", "Movimiento uniforme", "Aceleración constante", "Movimiento circular"], correct: 0, explanation: "Si la posición no cambia en el tiempo, el objeto está en reposo." },
+        { question: "Un movimiento rectilíneo uniforme (MRU) tiene:", options: ["Velocidad constante", "Aceleración constante", "Velocidad variable", "Trayectoria curva"], correct: 0, explanation: "No cambia ni la rapidez ni la dirección del movimiento." },
+        { question: "La distancia recorrida por un cuerpo que parte del reposo con aceleración 'a' durante tiempo 't' es:", options: ["(1/2) a t²", "a t", "a t²", "v t"], correct: 0, explanation: "d = v₀t + ½ a t². Como parte del reposo, v₀=0, quedando d = ½ a t²." },
+        { question: "¿Qué representa la pendiente en un gráfico velocidad vs tiempo?", options: ["Aceleración", "Distancia", "Fuerza", "Trabajo"], correct: 0, explanation: "La pendiente de la curva v(t) es la aceleración: a = Δv/Δt." },
+        { question: "Un bus frena uniformemente de 20 m/s a 0 m/s en 5 s. Su aceleración es:", options: ["-4 m/s²", "4 m/s²", "100 m/s²", "0"], correct: 0, explanation: "a = (vf - vi)/t = (0 - 20)/5 = -4 m/s². El signo negativo indica desaceleración." },
+        { question: "El desplazamiento es una magnitud:", options: ["Vectorial", "Escalar", "Fundamental", "Adimensional"], correct: 0, explanation: "Tiene módulo, dirección y sentido. Indica el cambio de posición, no la distancia total recorrida." },
+        { question: "En un tiro horizontal, la componente vertical tiene aceleración:", options: ["g", "0", "Variable", "Depende de la velocidad horizontal"], correct: 0, explanation: "La aceleración vertical es la de gravedad, constante, mientras que la componente horizontal no tiene aceleración." },
+        { question: "Un ciclista recorre 30 m al norte y luego 40 m al este. Su desplazamiento resultante mide:", options: ["50 m", "70 m", "10 m", "120 m"], correct: 0, explanation: "Por Pitágoras: √(30² + 40²) = √(900 + 1600) = √2500 = 50 m." },
+        { question: "¿Dónde se lee la rapidez instantánea en un automóvil?", options: ["Velocímetro", "Odómetro", "Cronómetro", "Termómetro"], correct: 0, explanation: "El velocímetro indica la rapidez en un instante determinado, generalmente en km/h." },
+        { question: "Un cuerpo con MRU recorre 80 m en 4 s. Su velocidad es:", options: ["20 m/s", "0.05 m/s", "320 m/s", "5 m/s"], correct: 0, explanation: "v = distancia / tiempo = 80 m / 4 s = 20 m/s." },
+        { question: "En la Luna, la aceleración de gravedad es menor que en la Tierra, por lo tanto un objeto cae:", options: ["Más lento", "Más rápido", "Igual", "No cae"], correct: 0, explanation: "Al haber menor atracción gravitatoria, los objetos caen con menor aceleración." },
+        { question: "En un gráfico v-t, ¿qué representa el área bajo la curva?", options: ["Distancia recorrida", "Aceleración", "Fuerza", "Masa"], correct: 0, explanation: "El área bajo la curva de velocidad versus tiempo es igual al desplazamiento del objeto." },
+        { question: "Un movimiento uniformemente acelerado (MUA) tiene:", options: ["Aceleración constante", "Velocidad constante", "Trayectoria circular", "Fuerza nula"], correct: 0, explanation: "La aceleración no cambia en módulo ni dirección durante el movimiento." },
+        { question: "Si un cuerpo duplica su velocidad, la distancia de frenado (con misma desaceleración) se:", options: ["Cuadruplica", "Duplica", "Mantiene", "Reduce a la mitad"], correct: 0, explanation: "d = v²/(2a). Si v se duplica, v² se cuadruplica." },
+        { question: "Al lanzar un objeto hacia arriba y otro hacia abajo simultáneamente desde la misma altura, ¿cuál llega primero al suelo?", options: ["El lanzado hacia abajo", "El lanzado hacia arriba", "Llegan igual", "Depende de la masa"], correct: 0, explanation: "El lanzado hacia abajo tiene velocidad inicial descendente, por lo que tarda menos." },
+        { question: "La aceleración de gravedad en la Tierra se dirige hacia:", options: ["El centro de la Tierra", "Arriba", "Los lados", "No tiene dirección"], correct: 0, explanation: "La fuerza de gravedad atrae los objetos hacia el centro del planeta." },
+        { question: "¿Qué es un movimiento rectilíneo uniformemente retardado?", options: ["Aceleración negativa constante", "Velocidad constante", "Reposo", "Trayectoria curva"], correct: 0, explanation: "El objeto frena de manera uniforme, es decir, su aceleración es constante y opuesta al movimiento." },
+        { question: "Si la velocidad es constante, la aceleración es:", options: ["0", "Positiva", "Negativa", "9.8"], correct: 0, explanation: "Si no hay cambio en la velocidad (ni en módulo ni en dirección), la aceleración es nula." },
+        { question: "En caída libre, todos los cuerpos caen con:", options: ["Misma aceleración (sin roce)", "Aceleración proporcional a su masa", "Velocidad constante", "Fuerza nula"], correct: 0, explanation: "La aceleración de gravedad es independiente de la masa del objeto (en ausencia de resistencia del aire)." },
+        { question: "Un proyectil lanzado horizontalmente describe una trayectoria:", options: ["Parabólica", "Recta horizontal", "Recta vertical", "Circular"], correct: 0, explanation: "Combina un movimiento horizontal uniforme con uno vertical acelerado, generando una parábola." },
+        { question: "El tiempo que tarda en caer un objeto soltado desde una altura h es:", options: ["√(2h/g)", "h/g", "2h/g", "gh/2"], correct: 0, explanation: "De h = ½ g t², despejando: t = √(2h/g)." },
+        { question: "Para lograr el máximo alcance en un lanzamiento parabólico, el ángulo debe ser de:", options: ["45°", "30°", "60°", "90°"], correct: 0, explanation: "Con velocidad inicial fija, el alcance máximo se obtiene con un ángulo de 45°, despreciando el roce." },
+        { question: "La velocidad y la aceleración en un MRUA:", options: ["Tienen igual dirección si acelera", "Siempre son opuestas", "Son perpendiculares", "No están relacionadas"], correct: 0, explanation: "Si el objeto aumenta su rapidez, la aceleración tiene el mismo sentido que la velocidad." },
+        { question: "Un cuerpo que se mueve en círculo con rapidez constante tiene:", options: ["Aceleración centrípeta", "Aceleración tangencial", "Aceleración nula", "Movimiento rectilíneo"], correct: 0, explanation: "Aunque la rapidez sea constante, la dirección cambia, por lo que existe aceleración centrípeta hacia el centro." },
+        { question: "Un auto recorre 150 km en 3 horas. Su rapidez media es:", options: ["50 km/h", "150 km/h", "450 km/h", "30 km/h"], correct: 0, explanation: "150 km / 3 h = 50 km/h." }
+      ]
+    },
+    {
+      name: "Leyes de Newton",
+      questions: [
+        { question: "La primera ley de Newton establece que un cuerpo mantiene su estado de reposo o MRU si:", options: ["La fuerza neta es cero", "Actúa una fuerza constante", "Hay roce", "Está en el vacío"], correct: 0, explanation: "Principio de inercia: sin fuerza neta, no hay cambio en el movimiento." },
+        { question: "La segunda ley de Newton se expresa como:", options: ["F = m·a", "F = m/v", "a = F·m", "v = d/t"], correct: 0, explanation: "La fuerza neta sobre un cuerpo es igual al producto de su masa por la aceleración que adquiere." },
+        { question: "La unidad de fuerza en el Sistema Internacional es:", options: ["Newton (N)", "Kilogramo (kg)", "Metro (m)", "Joule (J)"], correct: 0, explanation: "1 N = 1 kg·m/s²." },
+        { question: "El peso de un objeto es:", options: ["La fuerza gravitacional sobre su masa", "Su cantidad de materia", "Su volumen", "Su densidad"], correct: 0, explanation: "P = m·g. Es una fuerza, no debe confundirse con la masa." },
+        { question: "La tercera ley de Newton establece que las fuerzas de acción y reacción:", options: ["Actúan sobre cuerpos distintos", "Se anulan mutuamente", "Son de distinta magnitud", "Siempre están en el mismo cuerpo"], correct: 0, explanation: "Son pares de fuerzas iguales y opuestas que actúan sobre objetos diferentes, por eso no se cancelan." },
+        { question: "Si un auto de 1000 kg acelera a 2 m/s², la fuerza neta es:", options: ["2000 N", "500 N", "1000 N", "100 N"], correct: 0, explanation: "F = m·a = 1000 kg × 2 m/s² = 2000 N." },
+        { question: "La fuerza de roce depende de:", options: ["Coeficiente de roce y fuerza normal", "Solo de la masa", "De la velocidad", "Del área de contacto"], correct: 0, explanation: "Fr = μ·N. La normal es la fuerza de contacto perpendicular a la superficie." },
+        { question: "Un libro sobre una mesa está en equilibrio porque:", options: ["La fuerza normal y el peso se cancelan", "No hay fuerzas", "Solo actúa el peso", "La mesa empuja hacia abajo"], correct: 0, explanation: "La fuerza neta es cero: la normal hacia arriba iguala al peso hacia abajo." },
+        { question: "Al patear una pelota, la fuerza del pie sobre la pelota y la de la pelota sobre el pie son:", options: ["Iguales en magnitud y opuestas", "Diferentes, gana la del pie", "Solo existe la del pie", "Depende de la masa"], correct: 0, explanation: "Tercera ley de Newton: acción y reacción son simultáneas, iguales y opuestas." },
+        { question: "La masa inercial mide:", options: ["Resistencia al cambio de movimiento", "Cantidad de peso", "Volumen", "Densidad"], correct: 0, explanation: "También llamada inercia: a mayor masa, más difícil es cambiar su velocidad." },
+        { question: "Una persona empuja una pared con 50 N. La pared ejerce sobre la persona una fuerza de:", options: ["50 N en sentido opuesto", "0 N", "100 N", "25 N"], correct: 0, explanation: "Acción y reacción: la pared devuelve exactamente la misma fuerza en sentido contrario." },
+        { question: "La fuerza normal es:", options: ["Perpendicular a la superficie de contacto", "Paralela al movimiento", "Siempre igual al peso", "Horizontal"], correct: 0, explanation: "Es la reacción del plano de apoyo. No siempre es igual al peso; depende de la inclinación y otras fuerzas." },
+        { question: "Un paracaidista que alcanza velocidad límite tiene:", options: ["Fuerza neta cero", "Aceleración g", "Peso mayor que roce", "Velocidad decreciente"], correct: 0, explanation: "La resistencia del aire iguala al peso, anulando la fuerza neta y manteniendo la velocidad constante." },
+        { question: "La tensión en una cuerda ideal es:", options: ["La misma a lo largo de la cuerda", "Mayor en los extremos", "Solo depende de la masa", "Siempre nula"], correct: 0, explanation: "Si la cuerda es inextensible y de masa despreciable, la tensión se transmite uniformemente." },
+        { question: "Un ascensor sube acelerando. La sensación de mayor peso se debe a:", options: ["Mayor fuerza normal", "Menor gravedad", "Inercia", "Roce"], correct: 0, explanation: "N = m(g + a). Al acelerar hacia arriba, la normal aumenta y nos sentimos más pesados." },
+        { question: "En un plano inclinado sin roce, la aceleración de un bloque es:", options: ["g·senθ", "g·cosθ", "g", "0"], correct: 0, explanation: "La componente del peso paralela al plano es mg·senθ, por lo tanto a = g·senθ." },
+        { question: "La fuerza centrípeta en un movimiento circular:", options: ["Apunta al centro de la trayectoria", "Es tangente", "Se opone al movimiento", "No existe"], correct: 0, explanation: "Es la fuerza neta dirigida hacia el centro que mantiene al objeto en su órbita circular." },
+        { question: "Un cuerpo de 5 kg pesa en la Tierra aproximadamente:", options: ["49 N", "5 N", "10 N", "9.8 N"], correct: 0, explanation: "P = m·g = 5 kg × 9.8 m/s² = 49 N." },
+        { question: "La fuerza de roce cinético es:", options: ["Menor que la de roce estático máxima", "Mayor que la estática", "No depende de la normal", "Igual a cero"], correct: 0, explanation: "μc < μe. Cuesta menos mantener el movimiento que iniciarlo." },
+        { question: "¿Quién enunció el principio de inercia?", options: ["Newton", "Galileo", "Aristóteles", "Einstein"], correct: 0, explanation: "Newton lo formalizó en su primera ley, aunque Galileo ya lo había postulado." },
+        { question: "Si la masa de un cuerpo se duplica manteniendo la fuerza constante, su aceleración:", options: ["Se reduce a la mitad", "Se duplica", "Permanece igual", "Se cuadruplica"], correct: 0, explanation: "a = F/m. Si m se duplica, a se reduce a la mitad." },
+        { question: "El peso de un astronauta en la Luna es menor porque:", options: ["La gravedad lunar es menor", "Su masa disminuye", "No hay atmósfera", "Hay más roce"], correct: 0, explanation: "P = m·g. La masa es la misma, pero g lunar es aproximadamente 1/6 de la terrestre." },
+        { question: "Una fuerza neta constante sobre un cuerpo produce:", options: ["Aceleración constante", "Velocidad constante", "Reposo", "Movimiento circular"], correct: 0, explanation: "Segunda ley: F constante → a constante." },
+        { question: "Si un auto toma una curva con rapidez constante, la fuerza neta:", options: ["Es hacia el centro", "Es nula", "Es tangente", "Es hacia afuera"], correct: 0, explanation: "La aceleración centrípeta requiere una fuerza neta hacia el centro de la curva." },
+        { question: "Al caminar, empujamos el suelo hacia atrás y el suelo nos empuja hacia adelante. Esto es un ejemplo de:", options: ["3ª ley de Newton", "1ª ley", "2ª ley", "Principio de inercia"], correct: 0, explanation: "Acción-reacción: la fuerza que hacemos al suelo es devuelta en sentido opuesto." },
+        { question: "Un bloque en reposo sobre una mesa experimenta:", options: ["Peso y normal", "Solo peso", "Solo normal", "Peso, normal y roce"], correct: 0, explanation: "Están en equilibrio vertical. No hay roce porque no hay deslizamiento ni tendencia a él." },
+        { question: "La unidad de masa en el SI es:", options: ["Kilogramo (kg)", "Newton (N)", "Gramo (g)", "Libra (lb)"], correct: 0, explanation: "El kilogramo es la unidad básica de masa." },
+        { question: "Si un cuerpo no tiene aceleración, la fuerza neta es:", options: ["Cero", "Igual al peso", "Igual a la normal", "Desconocida"], correct: 0, explanation: "Primera ley: si a=0, ΣF=0." },
+        { question: "La fuerza de gravedad sobre un objeto es directamente proporcional a:", options: ["Su masa", "Su volumen", "Su densidad", "Su velocidad"], correct: 0, explanation: "P = m·g." },
+        { question: "Para que un objeto se mueva en círculo con rapidez constante, se requiere:", options: ["Fuerza centrípeta", "Fuerza tangencial", "Fuerza nula", "Equilibrio"], correct: 0, explanation: "Sin fuerza centrípeta, el objeto seguiría en línea recta por inercia." }
+      ]
+    },
+    {
+      name: "Energía Mecánica",
+      questions: [
+        { question: "La energía cinética depende de:", options: ["Masa y velocidad", "Altura y masa", "Fuerza y tiempo", "Temperatura"], correct: 0, explanation: "Ec = ½ m v². A mayor masa o velocidad, mayor energía cinética." },
+        { question: "La energía potencial gravitatoria aumenta con:", options: ["La altura", "La velocidad", "La temperatura", "El roce"], correct: 0, explanation: "Ep = m·g·h. A mayor altura respecto al nivel de referencia, mayor energía potencial." },
+        { question: "El trabajo mecánico se calcula como:", options: ["Fuerza × desplazamiento × cos(ángulo)", "Masa × aceleración", "Potencia / tiempo", "Fuerza × tiempo"], correct: 0, explanation: "W = F·d·cosθ. Solo la componente de la fuerza paralela al desplazamiento realiza trabajo." },
+        { question: "La energía mecánica total se conserva si:", options: ["Solo actúan fuerzas conservativas", "Hay roce", "El sistema es abierto", "Hay calor"], correct: 0, explanation: "Principio de conservación de la energía mecánica. El roce disipa energía en forma de calor." },
+        { question: "Un objeto de 2 kg a 5 m de altura tiene una energía potencial de:", options: ["98 J", "10 J", "49 J", "2 J"], correct: 0, explanation: "Ep = m·g·h = 2 × 9.8 × 5 = 98 J." },
+        { question: "La potencia se define como:", options: ["Trabajo / tiempo", "Fuerza × distancia", "Energía × tiempo", "Masa × aceleración"], correct: 0, explanation: "P = W/t. Mide la rapidez con que se realiza un trabajo." },
+        { question: "La unidad de energía en el SI es:", options: ["Joule (J)", "Watt (W)", "Newton (N)", "Kilogramo (kg)"], correct: 0, explanation: "1 J = 1 N·m." },
+        { question: "Al dejar caer un objeto, su energía potencial se transforma en:", options: ["Cinética", "Eléctrica", "Química", "Nuclear"], correct: 0, explanation: "A medida que pierde altura, gana velocidad. La energía potencial disminuye y la cinética aumenta." },
+        { question: "Un motor de 100 W funciona durante 2 s. El trabajo realizado es:", options: ["200 J", "50 J", "100 J", "0 J"], correct: 0, explanation: "W = P·t = 100 W × 2 s = 200 J." },
+        { question: "Si se duplica la velocidad, la energía cinética se:", options: ["Cuadruplica", "Duplica", "Mantiene", "Reduce a la mitad"], correct: 0, explanation: "Ec ∝ v². Si v se duplica, v² se cuadruplica." },
+        { question: "Una fuerza conservativa es aquella cuyo trabajo:", options: ["No depende de la trayectoria", "Siempre es positivo", "Depende del tiempo", "Genera calor"], correct: 0, explanation: "Ej. peso, fuerza elástica. El trabajo solo depende de la posición inicial y final." },
+        { question: "La energía potencial elástica se almacena en:", options: ["Resortes", "Cuerdas", "Poleas", "Líquidos"], correct: 0, explanation: "Epe = ½ k x². Se acumula al deformar un objeto elástico." },
+        { question: "Subir una escalera de 3 m de altura con un peso de 600 N realiza un trabajo contra la gravedad de:", options: ["1800 J", "200 J", "600 J", "0 J"], correct: 0, explanation: "W = F·d = 600 N × 3 m = 1800 J." },
+        { question: "El kilowatt-hora es una unidad de:", options: ["Energía", "Potencia", "Fuerza", "Tiempo"], correct: 0, explanation: "1 kWh = 3.6 × 10⁶ J. Se usa para medir consumo eléctrico." },
+        { question: "En una montaña rusa, la energía mecánica se conserva si despreciamos:", options: ["El roce", "La altura", "La masa", "La gravedad"], correct: 0, explanation: "Sin roce ni otras fuerzas disipativas, la suma de energía cinética y potencial se mantiene constante." },
+        { question: "Un plano inclinado ideal permite:", options: ["Reducir la fuerza necesaria aumentando la distancia", "Reducir el trabajo", "Aumentar la energía", "Eliminar la gravedad"], correct: 0, explanation: "Máquina simple: se aplica menos fuerza pero a lo largo de una distancia mayor. El trabajo es el mismo." },
+        { question: "La energía no se crea ni se destruye, solo se:", options: ["Transforma", "Acumula", "Enfría", "Multiplica"], correct: 0, explanation: "Primera ley de la termodinámica: la energía total del universo es constante." },
+        { question: "Un foco de 60 W encendido durante 1 hora consume:", options: ["216 000 J", "60 J", "3600 J", "1 J"], correct: 0, explanation: "60 W × 3600 s = 216 000 J." },
+        { question: "Al estirar un elástico, ¿qué tipo de energía se almacena?", options: ["Potencial elástica", "Cinética", "Térmica", "Gravitatoria"], correct: 0, explanation: "El trabajo realizado al deformar el elástico se almacena como energía potencial elástica." },
+        { question: "La eficiencia de una máquina es:", options: ["Trabajo útil / trabajo total", "Trabajo total / tiempo", "Potencia × tiempo", "Fuerza × velocidad"], correct: 0, explanation: "Siempre menor al 100% debido a pérdidas por roce, calor, etc." },
+        { question: "La energía mecánica total de un sistema aislado:", options: ["Permanece constante", "Aumenta", "Disminuye", "Depende del observador"], correct: 0, explanation: "Principio de conservación de la energía mecánica." },
+        { question: "El trabajo neto sobre un cuerpo es igual a:", options: ["El cambio en su energía cinética", "El cambio en su energía potencial", "La fuerza por la velocidad", "La potencia"], correct: 0, explanation: "Teorema del trabajo y la energía: Wneto = ΔEc." },
+        { question: "Un Joule equivale a:", options: ["1 N·m", "1 kg·m/s", "1 W/s", "1 N/s"], correct: 0, explanation: "Trabajo realizado por una fuerza de 1 N al desplazar 1 m." },
+        { question: "Si la altura se triplica, la energía potencial:", options: ["Se triplica", "Se sextuplica", "Permanece igual", "Disminuye"], correct: 0, explanation: "Ep ∝ h. Si h × 3, Ep × 3." },
+        { question: "La energía cinética de un cuerpo en reposo es:", options: ["0", "m·g·h", "½ m v²", "No se puede calcular"], correct: 0, explanation: "v = 0 → Ec = ½ m·0² = 0." },
+        { question: "Cuando un resorte se comprime, la energía potencial elástica:", options: ["Aumenta", "Disminuye", "Se anula", "Se convierte en cinética"], correct: 0, explanation: "Al comprimirlo o estirarlo, se almacena energía en forma de energía potencial elástica." },
+        { question: "La potencia de una máquina que realiza 500 J en 5 s es:", options: ["100 W", "2500 W", "50 W", "10 W"], correct: 0, explanation: "P = W/t = 500 J / 5 s = 100 W." },
+        { question: "Un objeto de 10 kg se mueve a 2 m/s. Su energía cinética es:", options: ["20 J", "10 J", "40 J", "200 J"], correct: 0, explanation: "Ec = ½ m v² = ½ × 10 × 4 = 20 J." },
+        { question: "Si la fuerza es perpendicular al desplazamiento, el trabajo es:", options: ["Cero", "Máximo", "Negativo", "Depende de la masa"], correct: 0, explanation: "cos 90° = 0 → W = 0." },
+        { question: "La energía potencial gravitatoria se mide respecto a:", options: ["Un nivel de referencia", "El suelo siempre", "El centro de la Tierra", "La velocidad"], correct: 0, explanation: "Es relativa: depende del punto que se elija como referencia." }
+      ]
+    },
+    {
+      name: "Ondas y Sonido",
+      questions: [
+        { question: "¿Qué es una onda?", options: ["Propagación de una perturbación que transporta energía", "Movimiento de objetos", "Transferencia de masa", "Un tipo de partícula"], correct: 0, explanation: "Las ondas transmiten energía sin desplazamiento neto de materia." },
+        { question: "¿Qué tipo de onda es el sonido?", options: ["Mecánica longitudinal", "Electromagnética transversal", "Mecánica transversal", "Electromagnética longitudinal"], correct: 0, explanation: "El sonido necesita un medio material para propagarse y las partículas vibran en la misma dirección de propagación." },
+        { question: "La frecuencia de una onda se mide en:", options: ["Hertz (Hz)", "Metros (m)", "Segundos (s)", "Joules (J)"], correct: 0, explanation: "1 Hz = 1 ciclo por segundo." },
+        { question: "El período de una onda es:", options: ["El tiempo que tarda en completar un ciclo", "La distancia entre dos crestas", "La altura de la onda", "La velocidad de propagación"], correct: 0, explanation: "T = 1/f. Es la inversa de la frecuencia." },
+        { question: "La longitud de onda se define como:", options: ["Distancia entre dos puntos consecutivos en fase", "Altura de la cresta", "Número de ciclos por segundo", "Velocidad de la onda"], correct: 0, explanation: "Generalmente se mide entre cresta y cresta o entre valle y valle." },
+        { question: "La velocidad de una onda se calcula como:", options: ["v = λ × f", "v = λ / f", "v = f / λ", "v = λ + f"], correct: 0, explanation: "Longitud de onda por frecuencia." },
+        { question: "¿En qué medio se propaga más rápido el sonido?", options: ["Sólidos", "Líquidos", "Gases", "Vacío"], correct: 0, explanation: "En general, el sonido es más veloz en medios más densos y rígidos." },
+        { question: "¿Qué es el efecto Doppler?", options: ["Cambio en la frecuencia percibida por el movimiento relativo de la fuente y el observador", "Reflexión del sonido", "Absorción de ondas", "Difracción"], correct: 0, explanation: "Ejemplo: el sonido de una ambulancia cambia al acercarse o alejarse." },
+        { question: "La amplitud de una onda sonora está relacionada con:", options: ["El volumen o intensidad del sonido", "El tono", "La velocidad", "El timbre"], correct: 0, explanation: "Mayor amplitud → sonido más fuerte." },
+        { question: "La frecuencia de una onda sonora determina:", options: ["El tono (agudo o grave)", "El volumen", "La velocidad", "La distancia"], correct: 0, explanation: "Frecuencias altas → tonos agudos; frecuencias bajas → tonos graves." },
+        { question: "¿Qué fenómeno ocurre cuando una onda rebota en una superficie?", options: ["Reflexión", "Refracción", "Difracción", "Interferencia"], correct: 0, explanation: "La reflexión del sonido produce el eco." },
+        { question: "¿Qué es la refracción de una onda?", options: ["Cambio de dirección al pasar de un medio a otro", "Rebote en una superficie", "Curvatura alrededor de obstáculos", "Superposición de ondas"], correct: 0, explanation: "Ocurre porque la velocidad de la onda cambia al cambiar de medio." },
+        { question: "¿Qué es la difracción?", options: ["Curvatura de las ondas al pasar por un obstáculo o abertura", "Reflexión", "Refracción", "Interferencia"], correct: 0, explanation: "Permite que las ondas 'bordeen' esquinas o se expandan tras una rendija." },
+        { question: "Dos ondas que se superponen pueden generar:", options: ["Interferencia constructiva o destructiva", "Solo reflexión", "Solo refracción", "Solo difracción"], correct: 0, explanation: "Si están en fase se refuerzan (constructiva); si están en oposición se cancelan (destructiva)." },
+        { question: "El rango audible para el ser humano es aproximadamente:", options: ["20 Hz a 20 000 Hz", "0 Hz a 100 Hz", "20 000 Hz a 40 000 Hz", "1 Hz a 10 Hz"], correct: 0, explanation: "Por debajo de 20 Hz son infrasonidos; por encima de 20 000 Hz, ultrasonidos." },
+        { question: "¿Qué es el timbre de un sonido?", options: ["La cualidad que permite distinguir la fuente sonora", "El volumen", "La velocidad", "La frecuencia"], correct: 0, explanation: "Depende de los armónicos que acompañan a la frecuencia fundamental." },
+        { question: "La intensidad del sonido se mide en:", options: ["Decibeles (dB)", "Hertz (Hz)", "Metros (m)", "Watts (W)"], correct: 0, explanation: "Escala logarítmica que compara la potencia del sonido con un umbral de referencia." },
+        { question: "¿Por qué el cielo se ve azul?", options: ["Por dispersión de la luz", "Por reflexión del mar", "Por absorción", "Por interferencia"], correct: 0, explanation: "Aunque es una pregunta sobre luz, sirve para recordar que la dispersión es un fenómeno ondulatorio (aplica a ondas)." },
+        { question: "En una onda transversal, las partículas vibran:", options: ["Perpendicularmente a la dirección de propagación", "Paralelamente a la dirección de propagación", "En círculos", "No vibran"], correct: 0, explanation: "Ejemplo: ondas en una cuerda." },
+        { question: "En una onda longitudinal, las partículas vibran:", options: ["Paralelamente a la dirección de propagación", "Perpendicularmente", "En círculos", "No vibran"], correct: 0, explanation: "Ejemplo: sonido." },
+        { question: "¿Qué sucede con la frecuencia de un sonido si la fuente se acerca al observador?", options: ["Aumenta (se escucha más agudo)", "Disminuye", "No cambia", "Se anula"], correct: 0, explanation: "Efecto Doppler: al acercarse, los frentes de onda se comprimen y la frecuencia percibida aumenta." },
+        { question: "¿Qué es un nodo en una onda estacionaria?", options: ["Punto de amplitud mínima (cero)", "Punto de amplitud máxima", "La cresta", "El valle"], correct: 0, explanation: "En una onda estacionaria, los nodos son los puntos que no vibran." },
+        { question: "¿Qué es un antinodo o vientre?", options: ["Punto de amplitud máxima", "Punto de amplitud cero", "La velocidad máxima", "La longitud de onda"], correct: 0, explanation: "Es el punto donde la vibración alcanza su máxima amplitud." },
+        { question: "La velocidad del sonido en el aire es aproximadamente:", options: ["340 m/s", "300 000 km/s", "3 000 m/s", "34 m/s"], correct: 0, explanation: "Varía con la temperatura y la densidad del aire, pero el valor estándar es ~340 m/s." },
+        { question: "¿Qué es la resonancia?", options: ["Fenómeno por el cual un sistema vibra con máxima amplitud a una frecuencia específica", "Absorción del sonido", "Reflexión", "Difracción"], correct: 0, explanation: "Ocurre cuando la frecuencia de excitación coincide con la frecuencia natural del sistema." },
+        { question: "Un diapasón produce un sonido de 440 Hz. Esto significa que:", options: ["Vibra 440 veces por segundo", "Tiene 440 cm de longitud", "Pesa 440 gramos", "Viaja a 440 m/s"], correct: 0, explanation: "La frecuencia indica el número de ciclos completos por segundo." },
+        { question: "Las ondas electromagnéticas a diferencia de las mecánicas:", options: ["No necesitan un medio material para propagarse", "Viajan más lento", "Solo se propagan en el agua", "Son siempre visibles"], correct: 0, explanation: "Pueden viajar en el vacío. Ejemplo: la luz." },
+        { question: "¿Qué color de luz visible tiene mayor frecuencia?", options: ["Violeta", "Rojo", "Verde", "Amarillo"], correct: 0, explanation: "En el espectro visible, el violeta tiene la longitud de onda más corta y la frecuencia más alta." },
+        { question: "¿Qué fenómeno explica la formación del arcoíris?", options: ["Refracción y reflexión de la luz en gotas de agua", "Solo reflexión", "Solo absorción", "Difracción"], correct: 0, explanation: "La luz blanca se descompone en colores al pasar por las gotas de agua." },
+        { question: "La relación entre período (T) y frecuencia (f) es:", options: ["T = 1/f", "T = f", "T = f/2", "No están relacionados"], correct: 0, explanation: "Son inversamente proporcionales." }
+      ]
+    }
+  ];
+
+  var currentTopic = null;
+  var selectedQuestions = [];
+  var currentQuestionIndex = 0;
+  var score = 0;
+  var timerInterval = null;
+  var timeLeft = 20;
+  var userAnswers = [];
+
+  var topicButtons = document.getElementById("topic-buttons");
+  var quizScreen = document.getElementById("quiz-screen");
+  var resultScreen = document.getElementById("result-screen");
+  var subjectScreen = document.getElementById("subject-screen");
+
+  function shuffleArray(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var temp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = temp;
+    }
+  }
+
+  function renderTopics() {
+    while (topicButtons.firstChild) { topicButtons.removeChild(topicButtons.firstChild); }
+    for (var i = 0; i < topics.length; i++) {
+      var btn = document.createElement("button");
+      btn.textContent = topics[i].name;
+      btn.onclick = (function(idx) { return function() { startQuiz(idx); }; })(i);
+      topicButtons.appendChild(btn);
+    }
+  }
+
+  function startQuiz(index) {
+    currentTopic = topics[index];
+    var allQuestions = currentTopic.questions.slice();
+    shuffleArray(allQuestions);
+    selectedQuestions = allQuestions.slice(0, 20);
+    currentQuestionIndex = 0;
+    score = 0;
+    userAnswers = [];
+    subjectScreen.classList.add("hidden");
+    quizScreen.classList.remove("hidden");
+    resultScreen.classList.add("hidden");
+    document.getElementById("snoopy-message").textContent = "¡Tú puedes!";
+    document.getElementById("snoopy-emoji").textContent = "🐶";
+    showQuestion();
+  }
+
+  function showQuestion() {
+    if (currentQuestionIndex >= selectedQuestions.length) { endQuiz(); return; }
+    var q = selectedQuestions[currentQuestionIndex];
+    document.getElementById("question-text").textContent = q.question;
+    var optionsContainer = document.getElementById("options-container");
+    while (optionsContainer.firstChild) { optionsContainer.removeChild(optionsContainer.firstChild); }
+    document.getElementById("feedback").classList.add("hidden");
+    document.getElementById("next-btn").classList.add("hidden");
+
+    var letters = ["A", "B", "C", "D"];
+    var optionsData = [];
+    for (var i = 0; i < q.options.length; i++) { optionsData.push({ text: q.options[i], originalIndex: i }); }
+    shuffleArray(optionsData);
+
+    for (var pos = 0; pos < optionsData.length; pos++) {
+      var opt = optionsData[pos];
+      var btn = document.createElement("button");
+      btn.className = "option-btn";
+      var letterSpan = document.createElement("span");
+      letterSpan.className = "option-letter";
+      letterSpan.textContent = letters[pos];
+      btn.appendChild(letterSpan);
+      btn.appendChild(document.createTextNode(" " + opt.text));
+      btn.dataset.originalIndex = opt.originalIndex;
+      btn.onclick = (function(idx) { return function() { handleAnswer(idx); }; })(parseInt(opt.originalIndex));
+      optionsContainer.appendChild(btn);
+    }
+
+    document.getElementById("question-counter").textContent = "Pregunta " + (currentQuestionIndex + 1) + "/" + selectedQuestions.length;
+    document.getElementById("score-display").textContent = "⭐ " + score;
+    document.getElementById("progress-bar").style.width = ((currentQuestionIndex / selectedQuestions.length) * 100) + "%";
+    resetTimer();
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    timeLeft = 20;
+    document.getElementById("timer-display").textContent = timeLeft + "s";
+    timerInterval = setInterval(function() {
+      timeLeft--;
+      document.getElementById("timer-display").textContent = timeLeft + "s";
+      if (timeLeft <= 0) { clearInterval(timerInterval); timeUp(); }
+    }, 1000);
+  }
+
+  function timeUp() {
+    var q = selectedQuestions[currentQuestionIndex];
+    var buttons = document.querySelectorAll(".option-btn");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].disabled = true;
+      if (parseInt(buttons[i].dataset.originalIndex) === q.correct) { buttons[i].classList.add("correct"); }
+    }
+    var fb = document.getElementById("feedback");
+    fb.classList.remove("hidden");
+    fb.innerHTML = "⏰ ¡Se acabó el tiempo!<br><strong>Respuesta correcta:</strong> " + q.options[q.correct] + "<br><em>" + q.explanation + "</em>";
+    userAnswers.push({ question: q.question, correct: false });
+    document.getElementById("next-btn").classList.remove("hidden");
+    document.getElementById("snoopy-message").textContent = "¡No te rindas!";
+  }
+
+  function handleAnswer(selectedIdx) {
+    clearInterval(timerInterval);
+    var q = selectedQuestions[currentQuestionIndex];
+    var isCorrect = (selectedIdx === q.correct);
+    if (isCorrect) score++;
+    document.getElementById("score-display").textContent = "⭐ " + score;
+    var buttons = document.querySelectorAll(".option-btn");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].disabled = true;
+      var idx = parseInt(buttons[i].dataset.originalIndex);
+      if (idx === q.correct) buttons[i].classList.add("correct");
+      if (idx === selectedIdx && !isCorrect) buttons[i].classList.add("incorrect");
+    }
+    var fb = document.getElementById("feedback");
+    fb.classList.remove("hidden");
+    if (isCorrect) {
+      fb.innerHTML = "✅ ¡Correcto!<br><em>" + q.explanation + "</em>";
+    } else {
+      fb.innerHTML = "❌ Incorrecto. La respuesta correcta es: <strong>" + q.options[q.correct] + "</strong><br><em>" + q.explanation + "</em>";
+    }
+    userAnswers.push({ question: q.question, correct: isCorrect });
+    document.getElementById("snoopy-message").textContent = isCorrect ? "¡Bien hecho!" : "¡Sigue intentando!";
+    document.getElementById("snoopy-emoji").textContent = isCorrect ? "🐶❤️" : "🐶💬";
+    document.getElementById("next-btn").classList.remove("hidden");
+  }
+
+  function nextQuestion() { currentQuestionIndex++; showQuestion(); }
+
+  function endQuiz() {
+    clearInterval(timerInterval);
+    quizScreen.classList.add("hidden");
+    resultScreen.classList.remove("hidden");
+    document.getElementById("final-score").textContent = score + "/" + selectedQuestions.length;
+    var pct = score / selectedQuestions.length;
+    var medal, msg;
+    if (pct >= 0.9) { medal = "🏆"; msg = "¡Excelente! Dominas la Física."; }
+    else if (pct >= 0.7) { medal = "🥇"; msg = "¡Muy bien! Sigue así."; }
+    else if (pct >= 0.5) { medal = "🥈"; msg = "No está mal. Repasa los errores."; }
+    else { medal = "📚"; msg = "Sigue practicando. ¡Cada error es aprendizaje!"; }
+    document.getElementById("medal-emoji").textContent = medal;
+    document.getElementById("result-message").textContent = msg;
+    document.getElementById("review-container").classList.add("hidden");
+    while (document.getElementById("review-container").firstChild) {
+      document.getElementById("review-container").removeChild(document.getElementById("review-container").firstChild);
+    }
+  }
+
+  function showReview() {
+    var container = document.getElementById("review-container");
+    container.classList.toggle("hidden");
+    if (!container.classList.contains("hidden")) {
+      while (container.firstChild) container.removeChild(container.firstChild);
+      for (var i = 0; i < userAnswers.length; i++) {
+        var div = document.createElement("div");
+        div.className = "review-item";
+        div.innerHTML = "<strong>" + (i+1) + ".</strong> " + userAnswers[i].question + " " + (userAnswers[i].correct ? "✅" : "❌");
+        container.appendChild(div);
+      }
+    }
+  }
+
+  function restartGame() {
+    resultScreen.classList.add("hidden");
+    subjectScreen.classList.remove("hidden");
+  }
+
+  renderTopics();
+</script>
+</body>
+</html>
